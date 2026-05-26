@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>광속 로딩! 실제 게임 128강 월드컵</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+
+    <style>
+
+        :root {
+
+            --primary: #485bc7;
+
+            --accent: #ff4757;
+
+            --dark: #1e272e;
+
+        }
+
+        body {
+
+            font-family: 'Jua', sans-serif;
+
+            background-color: #f1f2f6;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            min-height: 100vh;
+
+            margin: 0;
+
+            padding: 10px;
+
+        }
+
+        #game-box {
+
+            background: white;
+
+            padding: 30px;
+
+            border-radius: 30px;
+
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+
+            text-align: center;
+
+            width: 100%;
+
+            max-width: 800px;
+
+            border: 6px solid var(--primary);
+
+        }
+
+        h1 { color: var(--dark); font-size: 2.3rem; margin-top: 0; }
+
+        
+
+        .badge {
+
+            background: var(--accent);
+
+            color: white;
+
+            padding: 8px 25px;
+
+            border-radius: 20px;
+
+            font-size: 1.3rem;
+
+            display: inline-block;
+
+            margin-bottom: 20px;
+
+        }
+
+        .match-container {
+
+            display: flex;
+
+            gap: 20px;
+
+            justify-content: center;
+
+            align-items: center;
+
+        }
+
+        .ice-card {
+
+            background: #fff;
+
+            border: 4px solid #dfe6e9;
+
+            border-radius: 25px;
+
+            padding: 25px;
+
+            flex: 1;
+
+            cursor: pointer;
+
+            transition: transform 0.05s ease;
+
+        }
+
+        .ice-card:hover {
+
+            transform: scale(1.03);
+
+            border-color: var(--primary);
+
+        }
+
+        .emoji { font-size: 70px; display: block; margin-bottom: 10px; }
+
+        .name { font-size: 1.6rem; color: var(--dark); height: 3.5rem; display: flex; align-items: center; justify-content: center; word-break: keep-all; }
+
+        .vs { font-size: 2.2rem; color: var(--accent); font-weight: bold; }
+
+        #result-screen { display: none; }
+
+        .win-box { border: 8px double gold; padding: 45px; border-radius: 30px; background: #fffdf0; }
+
+        button {
+
+            font-family: 'Jua', sans-serif;
+
+            margin-top: 25px;
+
+            padding: 15px 40px;
+
+            background: var(--dark);
+
+            color: white;
+
+            border: none;
+
+            border-radius: 50px;
+
+            cursor: pointer;
+
+            font-size: 1.4rem;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div id="game-box">
+
+    <h1>🎮 렉 없음! 실제 게임 128강 월드컵 🎮</h1>
+
+    <div id="round-info" class="badge">준비 완료!</div>
+
+    <div id="match-screen">
+
+        <div class="match-container">
+
+            <div class="ice-card" onclick="choose(0)">
+
+                <span id="l-emoji" class="emoji">🎮</span>
+
+                <div id="l-name" class="name">-</div>
+
+            </div>
+
+            <div class="vs">VS</div>
+
+            <div class="ice-card" onclick="choose(1)">
+
+                <span id="r-emoji" class="emoji">🎮</span>
+
+                <div id="r-name" class="name">-</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="result-screen">
+
+        <div class="win-box">
+
+            <h2 style="color: var(--accent); font-size: 1.8rem;">🏆 나의 최애 인생 게임 결정! 🏆</h2>
+
+            <span id="w-emoji" style="font-size: 140px;">👑</span>
+
+            <div id="w-name" style="font-size: 3.5rem; color: var(--primary);">우승자</div>
+
+        </div>
+
+        <button onclick="location.reload()">다시 하기 🔄</button>
+
+    </div>
+
+</div>
+
+<script>
+
+    const 이모지 = ["🎮", "🕹️", "💻", "📱", "⚔️", "🏹", "🔫", "⚽", "🏎️", "🧩", "👻", "🤖", "🐉"];
+
+    const 게임수식어 = ["모바일", "PC 버전", "VR판", "리마스터", "클래식", "2", "온라인", "스팀판", "닌텐도판", "플스판", "시즌2"];
+
+    const 게임베이스 = ["리그오브레전드", "마인크래프트", "발로란트", "배틀그라운드", "오버워치", "로블록스", "이터널리턴", "FC온라인", "서든어택", "메이플스토리", "던전앤파이터", "로스트아크", "원신", "스타레일", "브롤스타즈", "클래시로얄", "쿠키런", "카트라이더", "스타크래프트", "디아블로", "GTA", "젤다의전설", "슈퍼마리오", "포켓몬스터", "동물의숲", "팰월드", "사이버펑크", "엘든링", "철권", "FC24", "테트리스"];
+
+    let 대결명단 = [];
+
+    let winners = [];
+
+    let step = 0;
+
+    
+
+    // 로딩이 전혀 없는 초고속 단순 배열 생성 시스템!
+
+    function 광속생성기() {
+
+        for(let i = 0; i < 128; i++) {
+
+            let 수식 = 게임수식어[i % 게임수식어.length];
+
+            let 게임 = 게임베이스[(i + 3) % 게임베이스.length];
+
+            let 에 = 이모지[i % 이모지.length];
+
+            
+
+            // 데이터 무작위 셔플 효과를 주며 가볍게 배열에 삽입
+
+            let 이름 = i % 2 === 0 ? `${수식} ${게임}` : `${게임} ${수식}`;
+
+            대결명단.push({name: 이름, emoji: 에});
+
+        }
+
+        // 전체 대진표 딱 한 번만 섞기
+
+        대결명단.sort(() => Math.random() - 0.5);
+
+    }
+
+    광속생성기();
+
+    function render() {
+
+        if (대결명단.length === 1) {
+
+            finish(대결명단[0]);
+
+            return;
+
+        }
+
+        let roundName = 대결명단.length + "강전";
+
+        if (대결명단.length === 2) roundName = "최종 결승전! 🏆";
+
+        
+
+        document.getElementById('round-info').innerText = `${roundName} (${(step/2)+1} / ${대결명단.length/2})`;
+
+        document.getElementById('l-emoji').innerText = 대결명단[step].emoji;
+
+        document.getElementById('l-name').innerText = 대결명단[step].name;
+
+        document.getElementById('r-emoji').innerText = 대결명단[step+1].emoji;
+
+        document.getElementById('r-name').innerText = 대결명단[step+1].name;
+
+    }
+
+    function choose(idx) {
+
+        winners.push(대결명단[step + idx]);
+
+        step += 2;
+
+        if (step >= 대결명단.length) {
+
+            대결명단 = winners;
+
+            winners = [];
+
+            step = 0;
+
+        }
+
+        render();
+
+    }
+
+    function finish(winner) {
+
+        document.getElementById('match-screen').style.display = "none";
+
+        document.getElementById('round-info').style.display = "none";
+
+        document.getElementById('result-screen').style.display = "block";
+
+        document.getElementById('w-emoji').innerText = winner.emoji;
+
+        document.getElementById('w-name').innerText = winner.name;
+
+    }
+
+    render();
+
+</script>
+
+</body>
+
+</html>
